@@ -1,0 +1,45 @@
+name: Publicar Ñuñoa Living Lab en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'nunoa-living-lab/**'
+      - '.github/workflows/deploy-nunoa-living-lab.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-nunoa
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+      - name: Preparar sitio
+        run: |
+          mkdir -p public/nunoa-living-lab
+          cp nunoa-living-lab/index.html public/nunoa-living-lab/index.html
+          printf '%s\n' '<!doctype html><html lang="es"><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=nunoa-living-lab/"><title>Ñuñoa Living Lab</title><a href="nunoa-living-lab/">Abrir propuesta</a></html>' > public/index.html
+          touch public/.nojekyll
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Subir sitio
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - name: Desplegar
+        id: deployment
+        uses: actions/deploy-pages@v4
